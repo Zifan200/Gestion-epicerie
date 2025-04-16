@@ -9,11 +9,30 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
+  String? _name;
+  String? _email;
+  String? _password;
+  String? _confirmPassword;
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save(); // Sauvegarde les valeurs des champs
+      if (_password != _confirmPassword) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Passwords do not match')));
+        return;
+      }
+
+      // Effectuer l'inscription ou d'autres actions
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Welcome, $_name! Registration successful.')),
+      );
+
+      // Rediriger vers la page d'accueil
+      Navigator.pushNamed(context, '/home');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +68,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   const SizedBox(height: 16), // Espacement entre les widgets
                   TextFormField(
-                    controller: _nameController,
                     decoration: const InputDecoration(
                       labelText: 'Name',
                       border: OutlineInputBorder(),
@@ -60,10 +78,12 @@ class _RegisterPageState extends State<RegisterPage> {
                       }
                       return null;
                     },
+                    onSaved: (value) {
+                      _name = value;
+                    },
                   ),
                   const SizedBox(height: 16), // Espacement entre les champs
                   TextFormField(
-                    controller: _emailController,
                     decoration: const InputDecoration(
                       labelText: 'Email',
                       border: OutlineInputBorder(),
@@ -74,10 +94,12 @@ class _RegisterPageState extends State<RegisterPage> {
                       }
                       return null;
                     },
+                    onSaved: (value) {
+                      _email = value;
+                    },
                   ),
                   const SizedBox(height: 16), // Espacement entre les champs
                   TextFormField(
-                    controller: _passwordController,
                     decoration: const InputDecoration(
                       labelText: 'Password',
                       border: OutlineInputBorder(),
@@ -89,10 +111,12 @@ class _RegisterPageState extends State<RegisterPage> {
                       }
                       return null;
                     },
+                    onSaved: (value) {
+                      _password = value;
+                    },
                   ),
                   const SizedBox(height: 16), // Espacement entre les champs
                   TextFormField(
-                    controller: _confirmPasswordController,
                     decoration: const InputDecoration(
                       labelText: 'Confirm Password',
                       border: OutlineInputBorder(),
@@ -102,20 +126,15 @@ class _RegisterPageState extends State<RegisterPage> {
                       if (value == null || value.isEmpty) {
                         return 'Please confirm your password';
                       }
-                      if (value != _passwordController.text) {
-                        return 'Passwords do not match';
-                      }
                       return null;
+                    },
+                    onSaved: (value) {
+                      _confirmPassword = value;
                     },
                   ),
                   const SizedBox(height: 16), // Espacement avant le bouton
                   ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        // Si le formulaire est valide, effectuer l'inscription
-                        Navigator.pushNamed(context, '/home');
-                      }
-                    },
+                    onPressed: _submitForm,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           Colors.lightBlue, // Couleur de fond bleu clair
