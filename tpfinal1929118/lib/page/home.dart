@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class Home extends StatelessWidget {
+class Home extends StatefulWidget {
   const Home({super.key});
 
   @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  @override
   Widget build(BuildContext context) {
-    final User? user = FirebaseAuth.instance.currentUser;
+    final User? user =
+        FirebaseAuth
+            .instance
+            .currentUser; // Vérifie si un utilisateur est connecté
     final String? displayName = user?.displayName;
 
     return Scaffold(
@@ -15,25 +23,38 @@ class Home extends StatelessWidget {
         actions: [
           DropdownButton<String>(
             icon: const Icon(Icons.more_vert),
-            items: const [
+            items: [
               DropdownMenuItem(
-                value: "logout",
+                value:
+                    user == null
+                        ? "login"
+                        : "logout", // Affiche "Login" ou "Logout"
                 child: Row(
                   children: [
-                    Icon(Icons.exit_to_app, color: Colors.black),
-                    SizedBox(width: 8),
-                    Text("Logout"),
+                    Icon(
+                      user == null
+                          ? Icons.login
+                          : Icons.exit_to_app, // Icône appropriée
+                      color: Colors.black,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(user == null ? "Login" : "Logout"), // Texte approprié
                   ],
                 ),
               ),
             ],
-            onChanged: (item) {
+            onChanged: (item) async {
               if (item == "logout") {
-                FirebaseAuth.instance.signOut();
-                Navigator.pushNamed(
+                await FirebaseAuth.instance
+                    .signOut(); // Déconnecte l'utilisateur
+                setState(
+                  () {},
+                ); // Met à jour l'interface utilisateur pour refléter la déconnexion
+              } else if (item == "login") {
+                Navigator.pushReplacementNamed(
                   context,
-                  '/login',
-                ); // Redirige vers la page Login
+                  '/login', // Redirige vers la page Login
+                );
               }
             },
           ),
@@ -41,7 +62,9 @@ class Home extends StatelessWidget {
       ),
       body: Center(
         child: Text(
-          displayName != null ? 'Welcome, $displayName!' : 'Welcome!',
+          user != null
+              ? 'Welcome, ${displayName ?? "User"}!' // Affiche le nom de l'utilisateur s'il est connecté
+              : 'Welcome! Please log in.', // Message pour les utilisateurs non connectés
           style: const TextStyle(fontSize: 24),
         ),
       ),
