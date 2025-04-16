@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -8,15 +9,52 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   final _formKey = GlobalKey<FormState>();
   String? _name;
   String? _email;
   String? _password;
   String? _confirmPassword;
 
+  void _submitAuthForm(String email, String password, String username) async {
+    UserCredential authResult;
+
+    try {
+      // Création d'un nouvel utilisateur
+      authResult = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      // Ajouter le nom d'utilisateur à Firebase
+      await authResult.user?.updateDisplayName(username);
+
+      // Afficher un message de succès
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Registration successful!')));
+
+      // Rediriger vers la page d'accueil
+      Navigator.pushNamed(context, '/home');
+    } on FirebaseAuthException catch (e) {
+      var message = "An error occurred. Please try again.";
+      if (e.message != null) {
+        message = e.message!;
+      }
+
+      // Afficher un message d'erreur
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    } catch (err) {
+      print("Unhandled error: $err");
+    }
+  }
+
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save(); // Sauvegarde les valeurs des champs
+
       if (_password != _confirmPassword) {
         ScaffoldMessenger.of(
           context,
@@ -24,13 +62,8 @@ class _RegisterPageState extends State<RegisterPage> {
         return;
       }
 
-      // Effectuer l'inscription ou d'autres actions
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Welcome, $_name! Registration successful.')),
-      );
-
-      // Rediriger vers la page d'accueil
-      Navigator.pushNamed(context, '/home');
+      // Appeler la méthode pour soumettre les données à Firebase
+      _submitAuthForm(_email!, _password!, _name!);
     }
   }
 

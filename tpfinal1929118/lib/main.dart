@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:tpfinal1929118/page/home.dart';
 import 'package:tpfinal1929118/page/login.dart';
 import 'package:tpfinal1929118/page/register.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized(); // Assure l'initialisation des widgets avant Firebase
+  await Firebase.initializeApp(); // Initialise Firebase
   runApp(const MainApp());
 }
 
@@ -15,8 +19,8 @@ class MainApp extends StatelessWidget {
       initialRoute: '/login', // Page initiale
       routes: {
         '/login': (context) => const login(),
-        '/register':
-            (context) => const RegisterPage(), // Route pour RegisterPage
+        '/register': (context) => const RegisterPage(),
+        '/home': (context) => const Home(), // Page d'accueil
       },
     );
   }
