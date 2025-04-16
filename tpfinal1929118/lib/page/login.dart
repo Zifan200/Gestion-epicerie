@@ -1,48 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class login extends StatefulWidget {
-  const login({super.key});
+class Login extends StatefulWidget {
+  const Login({super.key});
 
   @override
-  State<login> createState() => _loginState();
+  State<Login> createState() => _LoginState();
 }
 
-class _loginState extends State<login> {
+class _LoginState extends State<Login> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailAdressController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
+  void _loginUser() async {
+    if (_formKey.currentState!.validate()) {
+      try {
+        // Connexion de l'utilisateur avec Firebase Authentication
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: _emailAdressController.text.trim(),
+          password: _passwordController.text.trim(),
+        );
+
+        // Rediriger vers la page Home après une connexion réussie
+        Navigator.pushNamed(context, '/home');
+      } on FirebaseAuthException catch (e) {
+        String message = "An error occurred. Please try again.";
+        if (e.code == 'user-not-found') {
+          message = "No user found for this email.";
+        } else if (e.code == 'wrong-password') {
+          message = "Incorrect password.";
+        }
+
+        // Afficher un message d'erreur
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      } catch (err) {
+        print("Unhandled error: $err");
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        alignment: Alignment.center, // Centre le contenu
-        padding: const EdgeInsets.all(16.0), // Ajoute un peu de marge
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(16.0),
         color: Colors.blue,
         child: Card(
-          elevation: 8, // Ajoute une ombre pour un effet visuel
+          elevation: 8,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16), // Coins arrondis
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(
-              16.0,
-            ), // Ajoute du padding à l'intérieur de la Card
+            padding: const EdgeInsets.all(16.0),
             child: Form(
               key: _formKey,
               child: Column(
-                mainAxisSize:
-                    MainAxisSize.min, // Adapte la taille de la Card au contenu
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   const Text(
                     'Login Form',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 16), // Espacement entre les widgets
+                  const SizedBox(height: 16),
                   TextFormField(
                     controller: _emailAdressController,
                     decoration: const InputDecoration(
-                      labelText: 'email address',
+                      labelText: 'Email Address',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
@@ -52,14 +79,14 @@ class _loginState extends State<login> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16), // Espacement entre les champs
+                  const SizedBox(height: 16),
                   TextFormField(
                     controller: _passwordController,
                     decoration: const InputDecoration(
                       labelText: 'Password',
                       border: OutlineInputBorder(),
                     ),
-                    obscureText: true, // Cache le texte pour le mot de passe
+                    obscureText: true,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your password';
@@ -67,17 +94,12 @@ class _loginState extends State<login> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16), // Espacement avant le bouton
+                  const SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        // Si le formulaire est valide, naviguer vers la page d'accueil
-                        Navigator.pushNamed(context, '/home');
-                      }
-                    },
+                    onPressed: _loginUser,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white, // Couleur du texte
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24.0,
                         vertical: 12.0,
@@ -88,10 +110,9 @@ class _loginState extends State<login> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Dont have an account?"),
+                      const Text("Don't have an account?"),
                       TextButton(
                         onPressed: () {
-                          // Naviguer vers la page d'inscription
                           Navigator.pushNamed(context, '/register');
                         },
                         child: const Text('Register'),

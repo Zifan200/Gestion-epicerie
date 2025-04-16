@@ -18,7 +18,7 @@ class MainApp extends StatelessWidget {
     return MaterialApp(
       initialRoute: '/login', // Page initiale
       routes: {
-        '/login': (context) => const login(),
+        '/login': (context) => const Login(), // Page de connexion
         '/register': (context) => const RegisterPage(),
         '/home': (context) => const Home(), // Page d'accueil
       },

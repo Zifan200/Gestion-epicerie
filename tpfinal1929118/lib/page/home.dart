@@ -6,19 +6,42 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Récupérer l'utilisateur actuellement connecté
     final User? user = FirebaseAuth.instance.currentUser;
-
-    // Récupérer le nom d'utilisateur
     final String? displayName = user?.displayName;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Home')),
+      appBar: AppBar(
+        title: const Text("Home"),
+        actions: [
+          DropdownButton<String>(
+            icon: const Icon(Icons.more_vert),
+            items: const [
+              DropdownMenuItem(
+                value: "logout",
+                child: Row(
+                  children: [
+                    Icon(Icons.exit_to_app, color: Colors.black),
+                    SizedBox(width: 8),
+                    Text("Logout"),
+                  ],
+                ),
+              ),
+            ],
+            onChanged: (item) {
+              if (item == "logout") {
+                FirebaseAuth.instance.signOut();
+                Navigator.pushNamed(
+                  context,
+                  '/login',
+                ); // Redirige vers la page Login
+              }
+            },
+          ),
+        ],
+      ),
       body: Center(
         child: Text(
-          displayName != null
-              ? 'Welcome, $displayName!' // Affiche le nom de l'utilisateur
-              : 'Welcome!',
+          displayName != null ? 'Welcome, $displayName!' : 'Welcome!',
           style: const TextStyle(fontSize: 24),
         ),
       ),
