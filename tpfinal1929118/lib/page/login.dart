@@ -9,7 +9,7 @@ class login extends StatefulWidget {
 
 class _loginState extends State<login> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _emailAdressController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
   @override
@@ -40,14 +40,14 @@ class _loginState extends State<login> {
                   ),
                   const SizedBox(height: 16), // Espacement entre les widgets
                   TextFormField(
-                    controller: _usernameController,
+                    controller: _emailAdressController,
                     decoration: const InputDecoration(
-                      labelText: 'Username',
+                      labelText: 'email address',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your username';
+                        return 'Please enter your email address';
                       }
                       return null;
                     },
