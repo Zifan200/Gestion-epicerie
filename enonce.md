@@ -225,8 +225,17 @@ Vous devez produire un vidéo de 15 minutes dans lequel vous devez répondre à 
 Les librairies suivantes peuvent être utilisées pour vous permettre de réaliser le travail. Bien entendu d'autres librairies pourront et devront être utilisées.
 
 ## Bar code scanner
-Intégrer https://pub.dev/packages/flutter_barcode_scanner
-(Note : cette librairie n'a pas été mise à jour récemment, les enseignants conseilleront une autre librairie sous peu)
+
+
+| Librairie                                             | Status                                                     |
+| ----------------------------------------------------- | ---------------------------------------------------------- |
+| https://pub.dev/packages/barcode_scan2                | Fonctionne avec l'émulateur et aussi avec l'appareil       |
+| https://pub.dev/packages/flutter_barcode_scanner_plus | Démarre mais pas de scan<br><br>Fonctionne avec l'appareil |
+| https://pub.dev/packages/barcode_scanner              | Pas de code simple de base, scan QR mais pas pour UPCE     |
+| https://pub.dev/packages/flutter_barcode_scanner      | Outdated pas compatible avec le nouveau graddle            |
+| https://pub.dev/packages/scan                         | Outdated pas compatible avec le nouveau graddle            |
+| https://pub.dev/packages/simple_barcode_scanner       | Ne démarre pas                                             |
+|                                                       |                                                            |
 
 ## Exemple de query
 
