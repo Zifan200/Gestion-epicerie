@@ -15,11 +15,11 @@ Votre projet doit intégrer les concepts suivants
 
 # Demande
 
-Pour avoir le droit d'utiliser cet alternative vous devez rédiger un document markdown (MD). Dans lequel vous décrivez l'application que vous désirez faire. Voici ce qui est attendu comme document:
+Pour avoir le droit d'utiliser cet alternative, vous devez rédiger un document markdown (MD) dans lequel vous décrivez l'application que vous désirez faire. Voici ce qui est attendu comme document:
 
 - Introduction décrivant l'application que vous désirez faire
-- Comment les données utilisateur seront utilisé
+- Comment les données utilisateur seront utilisées
 - Une description de l'utilisation de votre application ou bien les pages et interfaces que vous prévoyez produire. 
-- Expliquer les scénarios dans lesquels vous intégrerez la caméra, GPS ou accéléromètre de l'appareil.
-- Indiquer l'API externe que vous utiliserez et expliquez le lien de cette API externe avec votre application
+- Expliquez les scénarios dans lesquels vous intégrerez la caméra, GPS ou accéléromètre de l'appareil.
+- Indiquez l'API externe que vous utiliserez et expliquez le lien de cette API externe avec votre application
 
