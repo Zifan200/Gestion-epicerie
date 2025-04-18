@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+import '../providers/mes_providers.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -15,6 +17,10 @@ class _LoginFormState extends State<LoginForm> {
 
   void _loginUser() async {
     if (_formKey.currentState!.validate()) {
+      Provider.of<MonProvider>(
+        context,
+        listen: false,
+      ).setLogin(); // Appel de la méthode de connexion
       try {
         // Connexion de l'utilisateur avec Firebase Authentication
         await FirebaseAuth.instance.signInWithEmailAndPassword(

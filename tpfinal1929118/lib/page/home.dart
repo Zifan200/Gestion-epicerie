@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:tpfinal1929118/providers/mes_providers.dart';
+import 'package:provider/provider.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -16,6 +18,9 @@ class _HomeState extends State<Home> {
             .instance
             .currentUser; // Vérifie si un utilisateur est connecté
     final String? displayName = user?.displayName;
+
+    // Vérifie l'état de connexion via le Provider
+    final bool isLoggedIn = Provider.of<MonProvider>(context).loggedIn;
 
     return Scaffold(
       appBar: AppBar(
@@ -47,9 +52,11 @@ class _HomeState extends State<Home> {
               if (item == "logout") {
                 await FirebaseAuth.instance
                     .signOut(); // Déconnecte l'utilisateur
-                setState(
-                  () {},
-                ); // Met à jour l'interface utilisateur pour refléter la déconnexion
+                Provider.of<MonProvider>(
+                  context,
+                  listen: false,
+                ).setLogout(); // Met à jour l'état via le Provider
+                setState(() {}); // Met à jour l'interface utilisateur
               } else if (item == "login") {
                 Navigator.pushReplacementNamed(
                   context,
@@ -61,11 +68,37 @@ class _HomeState extends State<Home> {
         ],
       ),
       body: Center(
-        child: Text(
-          user != null
-              ? 'Welcome, ${displayName ?? "User"}!' // Affiche le nom de l'utilisateur s'il est connecté
-              : 'Welcome! Please log in.', // Message pour les utilisateurs non connectés
-          style: const TextStyle(fontSize: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              isLoggedIn
+                  ? 'Welcome, ${displayName ?? "User"}!' // Affiche le nom de l'utilisateur s'il est connecté
+                  : 'Welcome! Please log in.', // Message pour les utilisateurs non connectés
+              style: const TextStyle(fontSize: 24),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              child: const Text("Créer un article"),
+              onPressed: () {
+                if (isLoggedIn) {
+                  // Si l'utilisateur est connecté, redirige vers la page de création d'article
+                  Navigator.pushNamed(context, '/article_page');
+                } else {
+                  // Si l'utilisateur n'est pas connecté, affiche un message et redirige vers la page de connexion
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Vous devez être connecté pour créer un article.',
+                      ),
+                      duration: Duration(seconds: 3),
+                    ),
+                  );
+                  Navigator.pushNamed(context, '/login');
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
