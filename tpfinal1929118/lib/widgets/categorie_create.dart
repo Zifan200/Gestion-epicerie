@@ -41,22 +41,25 @@ class _CategorieCreateState extends State<CategorieCreate> {
             const SizedBox(height: 16),
             Center(
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (_formKey.currentState!.validate()) {
                     final categorie = _categorieController.text.trim();
 
                     try {
-                      // Ajoute la catégorie via le Provider
-                      Provider.of<MonProvider>(
+                      await Provider.of<MonProvider>(
                         context,
                         listen: false,
                       ).addCategorie(categorie);
 
-                      // Réinitialise le champ et ferme le dialog
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Catégorie ajoutée avec succès !'),
+                        ),
+                      );
+
                       _categorieController.clear();
                       Navigator.of(context).pop();
                     } catch (e) {
-                      // Affiche un message d'erreur si la catégorie existe déjà ou est invalide
                       ScaffoldMessenger.of(
                         context,
                       ).showSnackBar(SnackBar(content: Text(e.toString())));

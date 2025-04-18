@@ -15,7 +15,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => MonProvider(),
+          create: (_) => MonProvider()..fetchCategories(),
         ), // Fournit AuthProvider
       ],
       child: const MainApp(),
