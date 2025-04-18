@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:tpfinal1929118/page/article_page.dart';
+import 'package:tpfinal1929118/page/categorie_page.dart';
 import 'package:tpfinal1929118/page/home.dart';
 import 'package:tpfinal1929118/page/login.dart';
 import 'package:tpfinal1929118/page/register.dart';
@@ -34,6 +35,7 @@ class MainApp extends StatelessWidget {
         '/register': (context) => const RegisterPage(),
         '/home': (context) => const Home(), // Page d'accueil corrigée
         '/article_page': (context) => const ArticlePage(),
+        '/categorie_page': (context) => const CategoriePage(),
       },
     );
   }

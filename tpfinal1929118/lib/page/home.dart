@@ -98,6 +98,27 @@ class _HomeState extends State<Home> {
                 }
               },
             ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              child: const Text("Créer une catégorie"),
+              onPressed: () {
+                if (isLoggedIn) {
+                  // Si l'utilisateur est connecté, redirige vers la page de création de catégorie
+                  Navigator.pushNamed(context, '/categorie_page');
+                } else {
+                  // Si l'utilisateur n'est pas connecté, affiche un message et redirige vers la page de connexion
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Vous devez être connecté pour créer une catégorie.',
+                      ),
+                      duration: Duration(seconds: 3),
+                    ),
+                  );
+                  Navigator.pushNamed(context, '/login');
+                }
+              },
+            ),
           ],
         ),
       ),
