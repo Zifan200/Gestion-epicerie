@@ -15,15 +15,17 @@ class ArticleList extends StatelessWidget {
       for (var doc in snapshot.docs) {
         final name = doc['nom'] ?? 'Sans nom';
         final category = doc['categorie'] ?? 'Sans catégorie';
+        final userAddArticle =
+            doc['user_add_article'] ?? 'Inconnu'; // Récupère l'utilisateur
 
         if (mergedArticles.containsKey(name)) {
-          // Vérifie que mergedArticles[name] n'est pas null avant d'accéder à 'quantity'
           mergedArticles[name]!['quantity'] += 1; // Incrémente la quantité
         } else {
           mergedArticles[name] = {
             'name': name,
             'category': category,
             'quantity': 1, // Initialise la quantité à 1
+            'user_add_article': userAddArticle, // Ajoute l'utilisateur
           };
         }
       }
@@ -57,7 +59,7 @@ class ArticleList extends StatelessWidget {
             itemCount: articles.length,
             itemBuilder: (context, index) {
               final article = articles[index];
-              return ArticleCard(article: article);
+              return ArticleCard(article: article, index: index);
             },
           );
         },
