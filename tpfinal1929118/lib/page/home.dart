@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:tpfinal1929118/providers/mes_providers.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
+import 'package:tpfinal1929118/providers/mes_providers.dart';
+import 'package:tpfinal1929118/widgets/home_widget.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -11,16 +13,25 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+  Future<List<Map<String, dynamic>>> fetchArticles() async {
+    try {
+      final snapshot =
+          await FirebaseFirestore.instance.collection('articles').get();
+      return snapshot.docs.map((doc) {
+        return {
+          'name': doc['name'] ?? 'Sans nom',
+          'category': doc['categorie'] ?? 'Sans catégorie',
+        };
+      }).toList();
+    } catch (e) {
+      debugPrint('Erreur lors de la récupération des articles : $e');
+      return [];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final User? user =
-        FirebaseAuth
-            .instance
-            .currentUser; // Vérifie si un utilisateur est connecté
-    final String? displayName = user?.displayName;
-
-    // Vérifie l'état de connexion via le Provider
-    final bool isLoggedIn = Provider.of<MonProvider>(context).loggedIn;
+    final User? user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
       appBar: AppBar(
@@ -30,98 +41,32 @@ class _HomeState extends State<Home> {
             icon: const Icon(Icons.more_vert),
             items: [
               DropdownMenuItem(
-                value:
-                    user == null
-                        ? "login"
-                        : "logout", // Affiche "Login" ou "Logout"
+                value: user == null ? "login" : "logout",
                 child: Row(
                   children: [
                     Icon(
-                      user == null
-                          ? Icons.login
-                          : Icons.exit_to_app, // Icône appropriée
+                      user == null ? Icons.login : Icons.exit_to_app,
                       color: Colors.black,
                     ),
                     const SizedBox(width: 8),
-                    Text(user == null ? "Login" : "Logout"), // Texte approprié
+                    Text(user == null ? "Login" : "Logout"),
                   ],
                 ),
               ),
             ],
             onChanged: (item) async {
               if (item == "logout") {
-                await FirebaseAuth.instance
-                    .signOut(); // Déconnecte l'utilisateur
-                Provider.of<MonProvider>(
-                  context,
-                  listen: false,
-                ).setLogout(); // Met à jour l'état via le Provider
-                setState(() {}); // Met à jour l'interface utilisateur
+                await FirebaseAuth.instance.signOut();
+                Provider.of<MonProvider>(context, listen: false).setLogout();
+                setState(() {});
               } else if (item == "login") {
-                Navigator.pushReplacementNamed(
-                  context,
-                  '/login', // Redirige vers la page Login
-                );
+                Navigator.pushReplacementNamed(context, '/login');
               }
             },
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              isLoggedIn
-                  ? 'Welcome, ${displayName ?? "User"}!' // Affiche le nom de l'utilisateur s'il est connecté
-                  : 'Welcome! Please log in.', // Message pour les utilisateurs non connectés
-              style: const TextStyle(fontSize: 24),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              child: const Text("Créer un article"),
-              onPressed: () {
-                if (isLoggedIn) {
-                  // Si l'utilisateur est connecté, redirige vers la page de création d'article
-                  Navigator.pushNamed(context, '/article_page');
-                } else {
-                  // Si l'utilisateur n'est pas connecté, affiche un message et redirige vers la page de connexion
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Vous devez être connecté pour créer un article.',
-                      ),
-                      duration: Duration(seconds: 3),
-                    ),
-                  );
-                  Navigator.pushNamed(context, '/login');
-                }
-              },
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              child: const Text("Créer une catégorie"),
-              onPressed: () {
-                if (isLoggedIn) {
-                  // Si l'utilisateur est connecté, redirige vers la page de création de catégorie
-                  Navigator.pushNamed(context, '/categorie_page');
-                } else {
-                  // Si l'utilisateur n'est pas connecté, affiche un message et redirige vers la page de connexion
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Vous devez être connecté pour créer une catégorie.',
-                      ),
-                      duration: Duration(seconds: 3),
-                    ),
-                  );
-                  Navigator.pushNamed(context, '/login');
-                }
-              },
-            ),
-          ],
-        ),
-      ),
+      body: HomeWidget(),
     );
   }
 }
