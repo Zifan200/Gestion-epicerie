@@ -87,6 +87,12 @@ class _ArticleCardState extends State<ArticleCard> {
           width: 120, // Réduit la largeur du bouton
           child: ElevatedButton(
             onPressed: () {
+              final article = {
+                'name': widget.article['name'],
+                'category': widget.article['category'],
+                'quantity': selectedQuantity,
+                'user_add_article': widget.article['user_add_article'],
+              };
               // Action pour ajouter au panier avec la quantité sélectionnée
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -97,10 +103,7 @@ class _ArticleCardState extends State<ArticleCard> {
                 ),
               );
             },
-            child: const Text(
-              'Ajouter',
-              style: TextStyle(fontSize: 14), // Réduit la taille du texte
-            ),
+            child: const Text('Ajouter', style: TextStyle(fontSize: 14)),
           ),
         ),
       ),

@@ -1,76 +1,128 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:tpfinal1929118/providers/mes_providers.dart';
-import 'package:tpfinal1929118/widgets/articles_fetch.dart'; // Import du nouveau fichier
+import 'package:tpfinal1929118/widgets/articles_fetch.dart';
 
 class HomeWidget extends StatelessWidget {
   const HomeWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final User? user = FirebaseAuth.instance.currentUser;
-    final String? displayName = user?.displayName;
     final bool isLoggedIn = Provider.of<MonProvider>(context).loggedIn;
 
     return Column(
       children: [
-        // Section supérieure : Bienvenue et boutons
+        // Section supérieure : Boutons conditionnels
         Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isLoggedIn
-                    ? 'Welcome, ${displayName ?? "User"}!'
-                    : 'Welcome! Please log in.',
-                style: const TextStyle(fontSize: 24),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton(
-                    child: const Text("Créer un article"),
-                    onPressed: () {
-                      if (isLoggedIn) {
-                        Navigator.pushNamed(context, '/article_page');
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Vous devez être connecté pour créer un article.',
+          child:
+              isLoggedIn
+                  ? Column(
+                    children: [
+                      // Première ligne : Créer un article et Créer une catégorie
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue, // Couleur de fond
+                              foregroundColor: Colors.white, // Couleur du texte
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24.0,
+                                vertical: 12.0,
+                              ),
                             ),
-                            duration: Duration(seconds: 3),
+                            child: const Text('Créer un article'),
+                            onPressed: () {
+                              Navigator.pushNamed(context, '/article_page');
+                            },
                           ),
-                        );
-                        Navigator.pushNamed(context, '/login');
-                      }
-                    },
-                  ),
-                  ElevatedButton(
-                    child: const Text("Créer une catégorie"),
-                    onPressed: () {
-                      if (isLoggedIn) {
-                        Navigator.pushNamed(context, '/categorie_page');
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Vous devez être connecté pour créer une catégorie.',
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green, // Couleur de fond
+                              foregroundColor: Colors.white, // Couleur du texte
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24.0,
+                                vertical: 12.0,
+                              ),
                             ),
-                            duration: Duration(seconds: 3),
+                            child: const Text('Créer une catégorie'),
+                            onPressed: () {
+                              Navigator.pushNamed(context, '/categorie_page');
+                            },
                           ),
-                        );
-                        Navigator.pushNamed(context, '/login');
-                      }
-                    },
+                        ],
+                      ),
+                      const SizedBox(height: 16), // Espacement entre les lignes
+                      // Deuxième ligne : Groupe et Épicerie
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.orange, // Couleur de fond
+                              foregroundColor: Colors.white, // Couleur du texte
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24.0,
+                                vertical: 12.0,
+                              ),
+                            ),
+                            child: const Text('Groupe'),
+                            onPressed: () {
+                              Navigator.pushNamed(context, '/groupe_page');
+                            },
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.purple, // Couleur de fond
+                              foregroundColor: Colors.white, // Couleur du texte
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24.0,
+                                vertical: 12.0,
+                              ),
+                            ),
+                            child: const Text('Épicerie'),
+                            onPressed: () {
+                              Navigator.pushNamed(context, '/epicerie_page');
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  )
+                  : Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue, // Couleur de fond
+                          foregroundColor: Colors.white, // Couleur du texte
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24.0,
+                            vertical: 12.0,
+                          ),
+                        ),
+                        child: const Text('Login'),
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/login');
+                        },
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green, // Couleur de fond
+                          foregroundColor: Colors.white, // Couleur du texte
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24.0,
+                            vertical: 12.0,
+                          ),
+                        ),
+                        child: const Text('Register'),
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/register');
+                        },
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
-          ),
         ),
         const Divider(), // Séparation entre les sections
         // Section inférieure : Liste des articles

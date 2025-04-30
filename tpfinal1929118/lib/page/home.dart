@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:tpfinal1929118/providers/mes_providers.dart';
 import 'package:tpfinal1929118/widgets/home_widget.dart';
@@ -13,60 +12,62 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  Future<List<Map<String, dynamic>>> fetchArticles() async {
-    try {
-      final snapshot =
-          await FirebaseFirestore.instance.collection('articles').get();
-      return snapshot.docs.map((doc) {
-        return {
-          'name': doc['name'] ?? 'Sans nom',
-          'category': doc['categorie'] ?? 'Sans catégorie',
-        };
-      }).toList();
-    } catch (e) {
-      debugPrint('Erreur lors de la récupération des articles : $e');
-      return [];
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final User? user = FirebaseAuth.instance.currentUser;
+    final String? displayName = user?.displayName;
+    final bool isLoggedIn = Provider.of<MonProvider>(context).loggedIn;
 
     return Scaffold(
+      backgroundColor: Colors.grey.shade200, // Couleur de fond de la page
       appBar: AppBar(
-        title: const Text("Home"),
+        backgroundColor: Colors.blue, // Couleur de la barre d'application
+        title: Text(
+          isLoggedIn
+              ? 'Welcome, ${displayName ?? "User"}!'
+              : 'Welcome! Please log in.',
+          style: const TextStyle(
+            fontSize: 20,
+            color: Colors.white,
+          ), // Couleur du texte
+        ),
         actions: [
-          DropdownButton<String>(
-            icon: const Icon(Icons.more_vert),
-            items: [
-              DropdownMenuItem(
-                value: user == null ? "login" : "logout",
-                child: Row(
-                  children: [
-                    Icon(
-                      user == null ? Icons.login : Icons.exit_to_app,
-                      color: Colors.black,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(user == null ? "Login" : "Logout"),
-                  ],
-                ),
+          if (isLoggedIn) // Affiche l'icône de panier uniquement si connecté
+            IconButton(
+              icon: const Icon(
+                Icons.shopping_cart,
+                size: 28,
+                color: Colors.black, // Couleur de l'icône
               ),
-            ],
-            onChanged: (item) async {
-              if (item == "logout") {
-                await FirebaseAuth.instance.signOut();
-                Provider.of<MonProvider>(context, listen: false).setLogout();
-                setState(() {});
-              } else if (item == "login") {
-                Navigator.pushReplacementNamed(context, '/login');
-              }
-            },
-          ),
+              onPressed: () {
+                Navigator.pushNamed(
+                  context,
+                  '/cart_page',
+                ); // Navigue vers la page du panier
+              },
+            ),
+          if (isLoggedIn) // Affiche le bouton Logout uniquement si connecté
+            IconButton(
+              icon: const Icon(
+                Icons.logout, // Icône de déconnexion
+                size: 28,
+                color: Colors.black, // Couleur de l'icône
+              ),
+              onPressed: () async {
+                await FirebaseAuth.instance.signOut(); // Déconnexion Firebase
+                Provider.of<MonProvider>(
+                  context,
+                  listen: false,
+                ).setLogout(); // Met à jour le provider
+                Navigator.pushReplacementNamed(
+                  context,
+                  '/home',
+                ); // Redirige vers la page d'accueil
+              },
+            ),
         ],
       ),
-      body: HomeWidget(),
+      body: const HomeWidget(), // Contenu principal déplacé dans HomeWidget
     );
   }
 }

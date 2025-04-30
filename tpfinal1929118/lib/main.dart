@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:tpfinal1929118/page/article_page.dart';
+import 'package:tpfinal1929118/page/cart_page.dart';
 import 'package:tpfinal1929118/page/categorie_page.dart';
+import 'package:tpfinal1929118/page/groupe_page.dart';
 import 'package:tpfinal1929118/page/home.dart';
 import 'package:tpfinal1929118/page/login.dart';
 import 'package:tpfinal1929118/page/register.dart';
 import 'package:tpfinal1929118/providers/mes_providers.dart';
+import 'package:tpfinal1929118/widgets/groupe_create.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // Assure l'initialisation des widgets avant Firebase
@@ -36,6 +39,10 @@ class MainApp extends StatelessWidget {
         '/home': (context) => const Home(), // Page d'accueil corrigée
         '/article_page': (context) => const ArticlePage(),
         '/categorie_page': (context) => const CategoriePage(),
+        '/cart_page': (context) => const CartPage(), // Page du panier
+        '/groupe_page': (context) => const GroupePage(),
+        '/groupe_create': (context) => const GroupeCreate(),
+        //'/liste_epicerie': (context) => const (),
       },
     );
   }
