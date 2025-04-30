@@ -57,6 +57,14 @@ class _GroupeCreateState extends State<GroupeCreate> {
         ], // Liste initiale des membres avec le créateur
       });
 
+      // Met à jour la liste des groupes de l'utilisateur
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUser.uid)
+          .update({
+            'groupIds': FieldValue.arrayUnion([groupRef.id]),
+          });
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

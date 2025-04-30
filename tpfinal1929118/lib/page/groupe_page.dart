@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tpfinal1929118/widgets/groupe_list.dart';
 
 class GroupePage extends StatelessWidget {
   const GroupePage({super.key});
@@ -41,36 +42,7 @@ class GroupePage extends StatelessWidget {
           ),
         ],
       ),
-      body: Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.all(16.0),
-        color: Colors.teal[50], // Couleur d'arrière-plan douce
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: Colors.white, // Couleur de fond
-            borderRadius: BorderRadius.circular(16), // Coins arrondis
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1), // Ombre légère
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Center(
-            child: Text(
-              'Bienvenue dans la gestion des groupes !',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.teal,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      ),
+      body: const GroupeList(), // Utilise le widget GroupeList
     );
   }
 }
