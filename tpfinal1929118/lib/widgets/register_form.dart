@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:tpfinal1929118/services/auth_service.dart';
 
 class RegisterForm extends StatefulWidget {
   const RegisterForm({super.key});
@@ -26,37 +26,24 @@ class _RegisterFormState extends State<RegisterForm> {
       }
 
       try {
-        // Création d'un nouvel utilisateur
-        UserCredential authResult = await FirebaseAuth.instance
-            .createUserWithEmailAndPassword(
-              email: _emailController.text.trim(),
-              password: _passwordController.text.trim(),
-            );
+        // Appelle la méthode d'inscription dans `auth_service.dart`
+        await AuthService.registerUser(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
+        );
 
-        // Ajouter le nom d'utilisateur à Firebase
-        await authResult.user?.updateDisplayName(_nameController.text.trim());
-
-        // Afficher un message de succès
+        // Affiche un message de succès
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Registration successful!')),
         );
 
-        // Rediriger vers la page Home
+        // Redirige vers la page Home
         Navigator.pushReplacementNamed(context, '/home');
-      } on FirebaseAuthException catch (e) {
-        String message = "An error occurred. Please try again.";
-        if (e.code == 'email-already-in-use') {
-          message = "This email is already in use.";
-        } else if (e.code == 'weak-password') {
-          message = "The password is too weak.";
-        }
-
-        // Afficher un message d'erreur
+      } catch (e) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(message)));
-      } catch (err) {
-        print("Unhandled error: $err");
+        ).showSnackBar(SnackBar(content: Text('Erreur : $e')));
       }
     }
   }
@@ -66,9 +53,7 @@ class _RegisterFormState extends State<RegisterForm> {
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         top: 16.0,
-        bottom:
-            MediaQuery.of(context).viewInsets.bottom +
-            16.0, // Ajuste l'espace en bas pour le clavier
+        bottom: MediaQuery.of(context).viewInsets.bottom + 16.0,
       ),
       child: Form(
         key: _formKey,
@@ -85,10 +70,7 @@ class _RegisterFormState extends State<RegisterForm> {
                 IconButton(
                   icon: const Icon(Icons.close),
                   onPressed: () {
-                    Navigator.pushReplacementNamed(
-                      context,
-                      '/home', // Redirige vers la page Home
-                    );
+                    Navigator.pushReplacementNamed(context, '/home');
                   },
                 ),
               ],
@@ -181,5 +163,14 @@ class _RegisterFormState extends State<RegisterForm> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
   }
 }

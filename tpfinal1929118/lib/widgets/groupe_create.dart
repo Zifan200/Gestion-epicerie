@@ -38,29 +38,29 @@ class _GroupeCreateState extends State<GroupeCreate> {
     });
 
     try {
-      // Crée un document dans la collection "groupes"
-      final DocumentReference groupRef = await FirebaseFirestore.instance
-          .collection('groupes')
-          .add({
-            'name': groupName,
-            'createdBy': currentUser.displayName ?? 'Utilisateur inconnu',
-            'createdById': currentUser.uid,
-            'createdAt': Timestamp.now(),
-            'membres': [
-              {
-                'userId': currentUser.uid,
-                'userName': currentUser.displayName ?? 'Utilisateur inconnu',
-              },
-            ], // Liste initiale des membres avec le créateur
-          });
+      // Génère un ID unique pour le groupe
+      final DocumentReference groupRef =
+          FirebaseFirestore.instance.collection('groupes').doc();
 
-      // Récupère l'ID du document créé
-      final String groupId = groupRef.id;
+      // Ajoute le groupe dans Firestore avec l'ID généré
+      await groupRef.set({
+        'id': groupRef.id, // Ajoute l'ID généré
+        'name': groupName,
+        'createdBy': currentUser.displayName ?? 'Utilisateur inconnu',
+        'createdById': currentUser.uid,
+        'createdAt': Timestamp.now(),
+        'membres': [
+          {
+            'userId': currentUser.uid,
+            'userName': currentUser.displayName ?? 'Utilisateur inconnu',
+          },
+        ], // Liste initiale des membres avec le créateur
+      });
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Le groupe "$groupName" a été créé avec succès ! ID : $groupId',
+            'Le groupe "$groupName" a été créé avec succès ! ID : ${groupRef.id}',
           ),
         ),
       );

@@ -9,6 +9,7 @@ import 'package:tpfinal1929118/page/home.dart';
 import 'package:tpfinal1929118/page/login.dart';
 import 'package:tpfinal1929118/page/register.dart';
 import 'package:tpfinal1929118/providers/mes_providers.dart';
+import 'package:tpfinal1929118/widgets/groupe_add_user.dart';
 import 'package:tpfinal1929118/widgets/groupe_create.dart';
 
 void main() async {
@@ -42,7 +43,7 @@ class MainApp extends StatelessWidget {
         '/cart_page': (context) => const CartPage(), // Page du panier
         '/groupe_page': (context) => const GroupePage(),
         '/groupe_create': (context) => const GroupeCreate(),
-        //'/liste_epicerie': (context) => const (),
+        '/groupe_add_user': (context) => const GroupeAddUser(),
       },
     );
   }

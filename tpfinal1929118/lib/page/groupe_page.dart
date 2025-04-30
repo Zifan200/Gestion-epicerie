@@ -35,7 +35,7 @@ class GroupePage extends StatelessWidget {
             onPressed: () {
               Navigator.pushNamed(
                 context,
-                '/add_user',
+                '/groupe_add_user',
               ); // Navigue vers la page d'ajout d'utilisateur
             },
           ),
