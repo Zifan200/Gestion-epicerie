@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:tpfinal1929118/providers/cart_provider.dart';
+import 'package:tpfinal1929118/providers/mes_providers.dart';
 
 class ArticleCard extends StatefulWidget {
   final Map<String, dynamic> article;
@@ -21,16 +24,14 @@ class _ArticleCardState extends State<ArticleCard> {
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       decoration: BoxDecoration(
         color:
-            widget.index % 2 == 0
-                ? Colors.blue.shade50
-                : Colors.green.shade50, // Couleur alternée pour les articles
+            widget.index % 2 == 0 ? Colors.blue.shade50 : Colors.green.shade50,
         borderRadius: BorderRadius.circular(8.0),
         boxShadow: [
           BoxShadow(
             color: Colors.grey.withOpacity(0.5),
             spreadRadius: 2,
             blurRadius: 5,
-            offset: const Offset(0, 3), // Décalage de l'ombre
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -84,16 +85,22 @@ class _ArticleCardState extends State<ArticleCard> {
           ],
         ),
         trailing: SizedBox(
-          width: 120, // Réduit la largeur du bouton
+          width: 120,
           child: ElevatedButton(
             onPressed: () {
-              final article = {
+              final articleToAdd = {
                 'name': widget.article['name'],
                 'category': widget.article['category'],
                 'quantity': selectedQuantity,
                 'user_add_article': widget.article['user_add_article'],
               };
-              // Action pour ajouter au panier avec la quantité sélectionnée
+
+              // Ajoute l'article au panier via CartProvider
+              Provider.of<CartProvider>(
+                context,
+                listen: false,
+              ).addToCart(articleToAdd);
+
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
