@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:tpfinal1929118/page/groupe_epicerie.dart';
+import 'package:tpfinal1929118/widgets/groupe_fetch_epicerie.dart';
 
 class GroupeList extends StatefulWidget {
   const GroupeList({super.key});
@@ -139,17 +141,28 @@ class _GroupeListState extends State<GroupeList> {
         final groupe = _groupes[index];
         return Card(
           margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-          child: ListTile(
-            title: Text(
-              groupe['name'],
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text('ID du groupe : ${groupe['id']}'),
-            leading: const Icon(Icons.group, color: Colors.teal),
-            trailing: IconButton(
-              icon: const Icon(Icons.exit_to_app, color: Colors.red),
-              tooltip: 'Quitter le groupe',
-              onPressed: () => _leaveGroup(groupe['id']),
+          child: InkWell(
+            onTap: () {
+              // Navigue vers la page GroupeEpicerie
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => GroupeEpicerie(groupId: groupe['id']),
+                ),
+              );
+            },
+            child: ListTile(
+              title: Text(
+                groupe['name'],
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text('ID du groupe : ${groupe['id']}'),
+              leading: const Icon(Icons.group, color: Colors.teal),
+              trailing: IconButton(
+                icon: const Icon(Icons.exit_to_app, color: Colors.red),
+                tooltip: 'Quitter le groupe',
+                onPressed: () => _leaveGroup(groupe['id']),
+              ),
             ),
           ),
         );

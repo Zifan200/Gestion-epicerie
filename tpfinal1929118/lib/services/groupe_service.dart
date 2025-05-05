@@ -43,4 +43,23 @@ class GroupeService {
       'groupIds': FieldValue.arrayUnion([groupId]),
     });
   }
+
+  Future<List<dynamic>> fetchListeEpicerieGroupe(String groupId) async {
+    // Récupère les informations du groupe
+    final docSnapshot =
+        await FirebaseFirestore.instance
+            .collection('groupes')
+            .doc(groupId)
+            .get();
+
+    if (!docSnapshot.exists) {
+      throw Exception('Aucune liste d\'épicerie trouvée pour ce groupe.');
+    }
+
+    // Récupère les listes d'épicerie
+    final data = docSnapshot.data();
+    final listesEpicerie = data?['listesEpicerie'] ?? [];
+
+    return listesEpicerie;
+  }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class CartProvider extends ChangeNotifier {
   final List<Map<String, dynamic>> _cartItems = [];

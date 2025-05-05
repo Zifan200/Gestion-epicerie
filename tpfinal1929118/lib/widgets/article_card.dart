@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tpfinal1929118/providers/cart_provider.dart';
-import 'package:tpfinal1929118/providers/mes_providers.dart';
 
 class ArticleCard extends StatefulWidget {
   final Map<String, dynamic> article;
