@@ -50,7 +50,10 @@ class _GroupeFetchEpicerieState extends State<GroupeFetchEpicerie> {
                 child: ExpansionTile(
                   title: Text(nomListe),
                   children:
-                      articles.map((article) {
+                      articles.asMap().entries.map((entry) {
+                        final articleIndex =
+                            entry.key + 1; // Numérotation à partir de 1
+                        final article = entry.value;
                         final name = article['name'] ?? 'Article inconnu';
                         final category =
                             article['category'] ?? 'Catégorie inconnue';
@@ -59,7 +62,9 @@ class _GroupeFetchEpicerieState extends State<GroupeFetchEpicerie> {
                             article['user_add_article'] ?? 'Inconnu';
 
                         return ListTile(
-                          title: Text(name),
+                          title: Text(
+                            '$articleIndex- $name',
+                          ), // Ajoute la numérotation
                           subtitle: Text(
                             'Catégorie : $category | Quantité : $quantity',
                           ),

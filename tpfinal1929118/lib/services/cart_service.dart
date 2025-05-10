@@ -18,6 +18,16 @@ class CartService {
     List<Map<String, dynamic>> articles,
   ) async {
     try {
+      // Vérifie si la liste d'articles est vide
+      if (articles.isEmpty) {
+        return; // Ne fait rien si la liste est vide
+      }
+
+      // Ajoute un champ 'statut' à chaque article
+      for (var article in articles) {
+        article['statut'] = 'En attente d\'achat'; // Valeur par défaut
+      }
+
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         throw Exception('Utilisateur non connecté.');
@@ -45,7 +55,10 @@ class CartService {
       // Ajoute une nouvelle liste avec son nom et ses articles
       await FirebaseFirestore.instance.collection('users').doc(userId).update({
         'listesEpicerie': FieldValue.arrayUnion([
-          {'nomListe': nomListe, 'articles': articles},
+          {
+            'nomListe': nomListe,
+            'articles': articles, // Articles avec le champ 'statut'
+          },
         ]),
       });
     } catch (e) {
@@ -57,6 +70,16 @@ class CartService {
     List<Map<String, dynamic>> articles,
   ) async {
     try {
+      // Vérifie si la liste d'articles est vide
+      if (articles.isEmpty) {
+        return; // Ne fait rien si la liste est vide
+      }
+
+      // Ajoute un champ 'statut' à chaque article
+      for (var article in articles) {
+        article['statut'] = 'En attente d\'achat'; // Valeur par défaut
+      }
+
       // Récupère l'utilisateur connecté
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
@@ -110,7 +133,10 @@ class CartService {
         // Ajoute une nouvelle liste avec son nom et ses articles
         await groupeDocRef.update({
           'listesEpicerie': FieldValue.arrayUnion([
-            {'nomListe': nomListe, 'articles': articles},
+            {
+              'nomListe': nomListe,
+              'articles': articles, // Articles avec le champ 'statut'
+            },
           ]),
         });
       }

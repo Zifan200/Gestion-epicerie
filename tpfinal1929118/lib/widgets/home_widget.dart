@@ -81,9 +81,9 @@ class HomeWidget extends StatelessWidget {
                                 vertical: 12.0,
                               ),
                             ),
-                            child: const Text('historique des épiceries'),
+                            child: const Text('Créer une liste d\'épicerie'),
                             onPressed: () {
-                              Navigator.pushNamed(context, '/historique_page');
+                              Navigator.pushNamed(context, '/cart_page');
                             },
                           ),
                         ],

@@ -136,7 +136,7 @@ class CartShow extends StatelessWidget {
             // Action à effectuer lors de la confirmation de la commande
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Commande confirmée !'),
+                content: Text('Liste créé!'),
                 duration: Duration(seconds: 2),
               ),
             );

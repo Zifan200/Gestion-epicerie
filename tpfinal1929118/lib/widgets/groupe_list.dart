@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:tpfinal1929118/page/groupe_epicerie.dart';
-import 'package:tpfinal1929118/widgets/groupe_fetch_epicerie.dart';
 
 class GroupeList extends StatefulWidget {
   const GroupeList({super.key});

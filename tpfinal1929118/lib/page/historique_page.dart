@@ -8,7 +8,7 @@ class HistoriquePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Historique des listes de courses'),
+        title: const Text('listes de courses'),
         backgroundColor: Colors.blue, // Couleur de la barre d'application
       ),
       body: HistoriqueList(),

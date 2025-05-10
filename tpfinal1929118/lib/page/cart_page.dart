@@ -10,6 +10,16 @@ class CartPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Panier'),
         backgroundColor: Colors.blue, // Couleur de la barre d'application
+        actions: [
+          ElevatedButton(
+            child: const Text(
+              'Historique des listes d\'épicerie',
+            ), // Texte du bouton
+            onPressed: () {
+              Navigator.pushNamed(context, '/historique_page');
+            },
+          ),
+        ],
       ),
       body: CartShow(),
     );

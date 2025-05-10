@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:tpfinal1929118/page/article_page.dart';
 import 'package:tpfinal1929118/page/cart_page.dart';
 import 'package:tpfinal1929118/page/categorie_page.dart';
+import 'package:tpfinal1929118/page/epicerie_complete.dart';
 import 'package:tpfinal1929118/page/groupe_page.dart';
 import 'package:tpfinal1929118/page/historique_page.dart';
 import 'package:tpfinal1929118/page/home.dart';
@@ -46,6 +47,7 @@ class MainApp extends StatelessWidget {
         '/groupe_create': (context) => const GroupeCreate(),
         '/groupe_add_user': (context) => const GroupeAddUser(),
         '/historique_page': (context) => const HistoriquePage(),
+        '/epicerie_complete': (context) => const EpicerieCompletePage(),
       },
     );
   }

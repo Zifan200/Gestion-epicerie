@@ -42,7 +42,7 @@ class _HomeState extends State<Home> {
               onPressed: () {
                 Navigator.pushNamed(
                   context,
-                  '/cart_page',
+                  '/historique_page',
                 ); // Navigue vers la page du panier
               },
             ),
