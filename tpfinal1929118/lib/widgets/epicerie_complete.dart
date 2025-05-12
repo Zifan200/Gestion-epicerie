@@ -1,73 +1,82 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../services/epicerie_complete_service.dart';
 
 class EpicerieComplete extends StatelessWidget {
   const EpicerieComplete({super.key});
 
-  Future<List<dynamic>> fetchListeEpicerieComplete() async {
-    try {
-      // Récupère l'utilisateur connecté
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        throw Exception('Utilisateur non connecté.');
-      }
-
-      // Récupère les données de Firestore
-      final docSnapshot =
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(user.uid)
-              .get();
-
-      // Retourne la liste des épiceries complètes
-      return docSnapshot.data()?['listesEpicerieComplete'] ?? [];
-    } catch (e) {
-      throw Exception('Erreur lors de la récupération des données : $e');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final epicerieService = EpicerieCompleteService();
+
     return Scaffold(
-      body: FutureBuilder<List<dynamic>>(
-        future: fetchListeEpicerieComplete(),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: epicerieService.fetchListesEpicerieComplete(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
             return Center(child: Text('Erreur : ${snapshot.error}'));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(
-              child: Text('Aucune épicerie complète trouvée.'),
-            );
-          } else {
-            final listesEpicerieComplete = snapshot.data!;
-            return ListView.builder(
-              itemCount: listesEpicerieComplete.length,
-              itemBuilder: (context, index) {
-                final article = listesEpicerieComplete[index];
-                final name = article['name'] ?? 'Article inconnu';
-                final category = article['category'] ?? 'Catégorie inconnue';
-                final quantity = article['quantity'] ?? 0;
-                final dateAchat =
-                    article['Date/heure de l\'achat'] ?? 'Inconnue';
-
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                    vertical: 8.0,
-                    horizontal: 16.0,
-                  ),
-                  child: ListTile(
-                    title: Text(name),
-                    subtitle: Text(
-                      'Catégorie : $category | Quantité : $quantity\nDate/heure de l\'achat : $dateAchat',
-                    ),
-                  ),
-                );
-              },
-            );
+            return const Center(child: Text('Aucune liste trouvée.'));
           }
+
+          final listes = snapshot.data!;
+
+          return ListView.builder(
+            itemCount: listes.length,
+            itemBuilder: (context, index) {
+              final liste = listes[index];
+              final articles = liste['articles'] as List<dynamic>;
+              final dateEpicerie =
+                  liste['dateEpicerie'] is Timestamp
+                      ? (liste['dateEpicerie'] as Timestamp).toDate()
+                      : liste['dateEpicerie'];
+
+              return ExpansionTile(
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(liste['nomListe']), // Nom de la liste
+                    if (dateEpicerie != null)
+                      Text(
+                        dateEpicerie.toString().split(
+                          ' ',
+                        )[0], // Formate la date
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold, // Texte en gras
+                          color: Colors.black, // Texte en noir
+                        ),
+                      ),
+                  ],
+                ),
+                children:
+                    articles.map<Widget>((article) {
+                      final dateAchat =
+                          article['dateAchat'] is Timestamp
+                              ? (article['dateAchat'] as Timestamp).toDate()
+                              : article['dateAchat'];
+
+                      return ListTile(
+                        title: Text(article['name']),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Catégorie: ${article['category']}'),
+                            Text('Quantité: ${article['quantity']}'),
+                            Text('Statut: ${article['statut']}'),
+                            Text('Ajouté par: ${article['user_add_article']}'),
+                            Text(
+                              'Date d\'achat: ${dateAchat != null ? dateAchat.toString().split(' ')[0] : 'Inconnue'}',
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+              );
+            },
+          );
         },
       ),
     );

@@ -2,25 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class EpicerieCompleteService {
-  /// Crée le champ `listesEpicerieComplete` dans Firestore s'il n'existe pas
-  Future<void> _createListeEpicerieComplete(String userId) async {
-    try {
-      // Référence au document de l'utilisateur dans Firestore
-      final docRef = FirebaseFirestore.instance.collection('users').doc(userId);
-      final docSnapshot = await docRef.get();
-
-      // Vérifie si le document existe
-      if (!docSnapshot.exists) {
-        // Si le document n'existe pas, initialise le champ `listesEpicerieComplete`
-        await docRef.set({'listesEpicerieComplete': []});
-      }
-    } catch (e) {
-      throw Exception(
-        'Erreur lors de la création de la liste d\'épicerie complète : $e',
-      );
-    }
-  }
-
   Future<void> updateStatutByNomListe(
     String nomListe,
     String articleName,
@@ -77,27 +58,177 @@ class EpicerieCompleteService {
     }
   }
 
-  /// Sauvegarde les articles avec le statut "acheté" dans Firestore
   Future<void> saveListeEpicerieCompleteUser(
     String userId,
     List<Map<String, dynamic>> articles,
   ) async {
     try {
+      // Ajoute la date de l'épicerie au niveau de la liste
+      final DateTime dateEpicerie = DateTime.now();
+
       // Ajoute la date et l'heure actuelles à chaque article
       final articlesAvecDate =
           articles.map((article) {
-            return {...article, 'Date/heure de l\'achat': DateTime.now()};
+            return {
+              ...article,
+              'Date/heure de l\'achat':
+                  DateTime.now(), // Ajoute la date et l'heure pour chaque article
+            };
           }).toList();
 
-      // Crée le champ "listesEpicerieComplete" s'il n'existe pas
-      await _createListeEpicerieComplete(userId);
+      // Référence au document de l'utilisateur
+      final docRef = FirebaseFirestore.instance.collection('users').doc(userId);
 
-      // Ajoute les articles à Firestore
-      await FirebaseFirestore.instance.collection('users').doc(userId).update({
-        'listesEpicerieComplete': FieldValue.arrayUnion(articlesAvecDate),
+      // Récupère les données actuelles
+      final docSnapshot = await docRef.get();
+      if (!docSnapshot.exists) {
+        // Si le document n'existe pas, crée une structure initiale
+        await docRef.set({'listesEpicerieComplete': []});
+      }
+
+      // Ajoute une nouvelle liste avec les articles
+      final Map<String, dynamic> nouvelleListe = {
+        'articles': articlesAvecDate,
+        'dateEpicerie':
+            dateEpicerie, // Ajoute la date de l'épicerie au niveau de la liste
+        'dateCreation':
+            DateTime.now(), // Ajoute une date de création pour la liste
+      };
+
+      // Met à jour Firestore avec la nouvelle liste ajoutée
+      await docRef.update({
+        'listesEpicerieComplete': FieldValue.arrayUnion([nouvelleListe]),
       });
     } catch (e) {
       throw Exception('Erreur lors de la sauvegarde des articles : $e');
+    }
+  }
+
+  Future<void> saveListeEpicerieCompleteGroup(
+    List<Map<String, dynamic>> articles,
+  ) async {
+    try {
+      // Récupère l'ID de l'utilisateur connecté
+      final userId = FirebaseAuth.instance.currentUser!.uid;
+
+      // Ajoute la date de l'épicerie au niveau de la liste
+      final DateTime dateEpicerie = DateTime.now();
+
+      // Ajoute la date et l'heure actuelles à chaque article
+      final articlesAvecDate =
+          articles.map((article) {
+            return {
+              ...article,
+              'Date/heure de l\'achat':
+                  DateTime.now(), // Ajoute la date et l'heure pour chaque article
+            };
+          }).toList();
+
+      // Récupère tous les groupes
+      final groupesSnapshot =
+          await FirebaseFirestore.instance.collection('groupes').get();
+
+      // Filtre les groupes où l'utilisateur est membre
+      final groupesUtilisateur =
+          groupesSnapshot.docs.where((doc) {
+            final membres = doc.data()['membres'] as List<dynamic>;
+            return membres.any((membre) => membre['userId'] == userId);
+          }).toList();
+
+      if (groupesUtilisateur.isEmpty) {
+        throw Exception('Aucun groupe trouvé pour cet utilisateur.');
+      }
+
+      // Parcourt chaque groupe et ajoute les articles dans "listesEpicerieComplete"
+      for (var groupDoc in groupesUtilisateur) {
+        final groupData = groupDoc.data();
+
+        // Ajoute une nouvelle liste avec les articles
+        final Map<String, dynamic> nouvelleListe = {
+          'articles': articlesAvecDate,
+          'dateEpicerie':
+              dateEpicerie, // Ajoute la date de l'épicerie au niveau de la liste
+          'dateCreation':
+              DateTime.now(), // Ajoute une date de création pour la liste
+          'createdBy':
+              FirebaseAuth.instance.currentUser!.displayName ??
+              'Utilisateur inconnu',
+          'createdById': userId,
+        };
+
+        // Met à jour Firestore avec la nouvelle liste ajoutée
+        await FirebaseFirestore.instance
+            .collection('groupes')
+            .doc(groupDoc.id)
+            .update({
+              'listesEpicerieComplete': FieldValue.arrayUnion([nouvelleListe]),
+            });
+      }
+    } catch (e) {
+      throw Exception(
+        'Erreur lors de la sauvegarde des articles dans les groupes : $e',
+      );
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchListesEpicerieComplete() async {
+    try {
+      // Récupère l'ID de l'utilisateur connecté
+      final userId = FirebaseAuth.instance.currentUser!.uid;
+
+      // Référence au document de l'utilisateur
+      final docRef = FirebaseFirestore.instance.collection('users').doc(userId);
+
+      // Récupère les données actuelles
+      final docSnapshot = await docRef.get();
+      if (!docSnapshot.exists) {
+        throw Exception('Aucune liste trouvée pour cet utilisateur.');
+      }
+
+      // Récupère la liste actuelle des listes d'épicerie complète
+      final List<dynamic> listesEpicerieComplete =
+          docSnapshot.data()?['listesEpicerieComplete'] ?? [];
+
+      // Initialise une liste pour stocker les listes formatées
+      final List<Map<String, dynamic>> listesFormatees = [];
+
+      // Parcourt chaque liste et formate les données
+      int numeroListe = 1; // Commence la numérotation des listes à 1
+      for (var liste in listesEpicerieComplete) {
+        final List<dynamic> articles = liste['articles'] ?? [];
+        final dateEpicerie =
+            liste['dateEpicerie'] ??
+            'Inconnue'; // Récupère la date de l'épicerie
+
+        // Formate les articles
+        final articlesFormates =
+            articles.map((article) {
+              return {
+                'name': article['name'] ?? 'Article inconnu',
+                'category': article['category'] ?? 'Catégorie inconnue',
+                'quantity': article['quantity'] ?? 0,
+                'statut': article['statut'] ?? 'Statut inconnu',
+                'user_add_article': article['user_add_article'] ?? 'Inconnu',
+                'dateAchat':
+                    article['Date/heure de l\'achat'] ??
+                    'Inconnue', // Date et heure de l'achat
+              };
+            }).toList();
+
+        // Ajoute la liste formatée avec la date de l'épicerie
+        listesFormatees.add({
+          'nomListe': 'Liste $numeroListe', // Nom de la liste incrémental
+          'dateEpicerie':
+              dateEpicerie, // Ajoute la date de l'épicerie au niveau de la liste
+          'articles': articlesFormates,
+        });
+
+        numeroListe++; // Incrémente le numéro de la liste
+      }
+
+      return listesFormatees;
+    } catch (e) {
+      throw Exception('Erreur lors de la récupération des listes : $e');
     }
   }
 }
