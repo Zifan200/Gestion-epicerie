@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tpfinal1929118/services/groupe_service.dart';
+import 'package:tpfinal1929118/widgets/historique_list_tile.dart';
 
 class GroupeFetchEpicerie extends StatefulWidget {
   final String groupId;
@@ -24,59 +25,56 @@ class _GroupeFetchEpicerieState extends State<GroupeFetchEpicerie> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<dynamic>>(
-      future: _listesEpicerieFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return Center(child: Text('Erreur : ${snapshot.error}'));
-        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Center(child: Text('Aucune liste d\'épicerie trouvée.'));
-        } else {
-          final listesEpicerie = snapshot.data!;
-          return ListView.builder(
-            itemCount: listesEpicerie.length,
-            itemBuilder: (context, index) {
-              final liste = listesEpicerie[index];
-              final nomListe = liste['nomListe'] ?? 'Liste sans nom';
-              final articles = liste['articles'] as List<dynamic>? ?? [];
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16.0),
+          child: Center(
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.pushNamed(
+                  context,
+                  '/epicerie_complete_groupe',
+                  arguments:
+                      widget.groupId, // <-- passage correct de l'argument
+                );
+              },
+              child: const Text('Voir listes épiceries complétées'),
+            ),
+          ),
+        ),
+        Expanded(
+          child: FutureBuilder<List<dynamic>>(
+            future: _listesEpicerieFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return Center(child: Text('Erreur : ${snapshot.error}'));
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(
+                  child: Text('Aucune liste d\'épicerie trouvée.'),
+                );
+              } else {
+                final listesEpicerie = snapshot.data!;
+                return ListView.builder(
+                  itemCount: listesEpicerie.length,
+                  itemBuilder: (context, index) {
+                    final liste = listesEpicerie[index];
+                    final nomListe = liste['nomListe'] ?? 'Liste sans nom';
+                    final articles = liste['articles'] as List<dynamic>? ?? [];
 
-              return Card(
-                margin: const EdgeInsets.symmetric(
-                  vertical: 8.0,
-                  horizontal: 16.0,
-                ),
-                child: ExpansionTile(
-                  title: Text(nomListe),
-                  children:
-                      articles.asMap().entries.map((entry) {
-                        final articleIndex =
-                            entry.key + 1; // Numérotation à partir de 1
-                        final article = entry.value;
-                        final name = article['name'] ?? 'Article inconnu';
-                        final category =
-                            article['category'] ?? 'Catégorie inconnue';
-                        final quantity = article['quantity'] ?? 0;
-                        final userAdd =
-                            article['user_add_article'] ?? 'Inconnu';
-
-                        return ListTile(
-                          title: Text(
-                            '$articleIndex- $name',
-                          ), // Ajoute la numérotation
-                          subtitle: Text(
-                            'Catégorie : $category | Quantité : $quantity',
-                          ),
-                          trailing: Text('Ajouté par : $userAdd'),
-                        );
-                      }).toList(),
-                ),
-              );
+                    return HistoriqueListTile(
+                      nomListe: nomListe,
+                      articles: articles,
+                    );
+                  },
+                );
+              }
             },
-          );
-        }
-      },
+          ),
+        ),
+      ],
     );
   }
 }

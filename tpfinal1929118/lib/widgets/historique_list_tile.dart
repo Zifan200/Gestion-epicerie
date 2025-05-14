@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:tpfinal1929118/services/epicerie_complete_service.dart';
 import 'package:tpfinal1929118/widgets/article_list_tile.dart';
 import 'package:tpfinal1929118/widgets/epicerie_complete_button.dart';

@@ -59,13 +59,62 @@ class EpicerieComplete extends StatelessWidget {
                               : article['dateAchat'];
 
                       return ListTile(
-                        title: Text(article['name']),
+                        title: Text(
+                          article['name'],
+                          style: const TextStyle(
+                            color:
+                                Colors
+                                    .lightBlue, // Nom de l'article en bleu clair
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('Catégorie: ${article['category']}'),
                             Text('Quantité: ${article['quantity']}'),
-                            Text('Statut: ${article['statut']}'),
+                            Row(
+                              children: [
+                                const Text(
+                                  'Statut: ',
+                                  style: TextStyle(
+                                    color: Colors.amber, // "Statut" en jaune
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                if ((article['statut'] as String)
+                                        .toLowerCase() ==
+                                    'acheté')
+                                  Text(
+                                    'acheté',
+                                    style: const TextStyle(
+                                      color: Colors.green, // "acheté" en vert
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  )
+                                else if ((article['statut'] as String)
+                                        .toLowerCase() ==
+                                    'pas trouvé')
+                                  Text(
+                                    'pas trouvé',
+                                    style: const TextStyle(
+                                      color:
+                                          Colors.red, // "pas trouvé" en rouge
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    article['statut'],
+                                    style: const TextStyle(
+                                      color:
+                                          Colors
+                                              .black, // Autres statuts en noir
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                              ],
+                            ),
                             Text('Ajouté par: ${article['user_add_article']}'),
                             Text(
                               'Date d\'achat: ${dateAchat != null ? dateAchat.toString().split(' ')[0] : 'Inconnue'}',
