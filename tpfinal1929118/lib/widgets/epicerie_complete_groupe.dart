@@ -110,7 +110,7 @@ class _EpicerieCompleteGroupeState extends State<EpicerieCompleteGroupe> {
                                         fontWeight: FontWeight.bold,
                                       ),
                                     )
-                                  else if ((statut as String).toLowerCase() ==
+                                  else if ((statut).toLowerCase() ==
                                       'pas trouvé')
                                     const Text(
                                       'pas trouvé',

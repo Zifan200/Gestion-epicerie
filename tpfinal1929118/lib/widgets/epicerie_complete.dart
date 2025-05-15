@@ -52,7 +52,9 @@ class EpicerieComplete extends StatelessWidget {
                   ],
                 ),
                 children:
-                    articles.map<Widget>((article) {
+                    articles.asMap().entries.map<Widget>((entry) {
+                      final i = entry.key + 1;
+                      final article = entry.value;
                       final dateAchat =
                           article['dateAchat'] is Timestamp
                               ? (article['dateAchat'] as Timestamp).toDate()
@@ -60,7 +62,7 @@ class EpicerieComplete extends StatelessWidget {
 
                       return ListTile(
                         title: Text(
-                          article['name'],
+                          '$i- ${article['name']}',
                           style: const TextStyle(
                             color:
                                 Colors
@@ -85,9 +87,9 @@ class EpicerieComplete extends StatelessWidget {
                                 if ((article['statut'] as String)
                                         .toLowerCase() ==
                                     'acheté')
-                                  Text(
+                                  const Text(
                                     'acheté',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: Colors.green, // "acheté" en vert
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -95,9 +97,9 @@ class EpicerieComplete extends StatelessWidget {
                                 else if ((article['statut'] as String)
                                         .toLowerCase() ==
                                     'pas trouvé')
-                                  Text(
+                                  const Text(
                                     'pas trouvé',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color:
                                           Colors.red, // "pas trouvé" en rouge
                                       fontWeight: FontWeight.bold,

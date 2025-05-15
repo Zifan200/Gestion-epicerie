@@ -141,8 +141,6 @@ class EpicerieCompleteService {
 
       // Parcourt chaque groupe et ajoute les articles dans "listesEpicerieComplete"
       for (var groupDoc in groupesUtilisateur) {
-        final groupData = groupDoc.data();
-
         // Ajoute une nouvelle liste avec les articles
         final Map<String, dynamic> nouvelleListe = {
           'articles': articlesAvecDate,
