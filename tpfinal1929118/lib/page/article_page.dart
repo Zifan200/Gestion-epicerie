@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tpfinal1929118/page/scan_page.dart';
+import 'package:tpfinal1929118/services/article_service.dart';
 import 'package:tpfinal1929118/widgets/article_create.dart';
 
 class ArticlePage extends StatelessWidget {
@@ -17,6 +19,17 @@ class ArticlePage extends StatelessWidget {
             Navigator.of(context).pop(); // Retourne à la page précédente
           },
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.camera_alt),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ScanPage()),
+              );
+            },
+          ),
+        ],
       ),
       body: Container(
         alignment: Alignment.center,

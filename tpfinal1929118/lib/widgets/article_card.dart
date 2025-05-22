@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tpfinal1929118/providers/cart_provider.dart';
+import 'package:tpfinal1929118/services/article_service.dart';
 
 class ArticleCard extends StatefulWidget {
   final Map<String, dynamic> article;
@@ -43,6 +45,9 @@ class _ArticleCardState extends State<ArticleCard> {
             color: Colors.black87,
           ),
         ),
+        onTap: () async {
+          ArticleService().showArticleDetails(context, article['name']);
+        },
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
