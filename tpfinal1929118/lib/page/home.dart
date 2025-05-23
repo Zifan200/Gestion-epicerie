@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:tpfinal1929118/paysage/home_paysage.dart';
 import 'package:tpfinal1929118/providers/mes_providers.dart';
 import 'package:tpfinal1929118/widgets/home_widget.dart';
 
@@ -19,55 +20,49 @@ class _HomeState extends State<Home> {
     final bool isLoggedIn = Provider.of<MonProvider>(context).loggedIn;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade200, // Couleur de fond de la page
+      backgroundColor: Colors.grey.shade200,
       appBar: AppBar(
-        backgroundColor: Colors.blue, // Couleur de la barre d'application
+        backgroundColor: Colors.blue,
         title: Text(
           isLoggedIn
               ? 'Welcome, ${displayName ?? "User"}!'
               : 'Welcome! Please log in.',
-          style: const TextStyle(
-            fontSize: 20,
-            color: Colors.white,
-          ), // Couleur du texte
+          style: const TextStyle(fontSize: 20, color: Colors.white),
         ),
         actions: [
-          if (isLoggedIn) // Affiche l'icône de panier uniquement si connecté
+          if (isLoggedIn)
             IconButton(
               icon: const Icon(
                 Icons.shopping_cart,
                 size: 28,
-                color: Colors.black, // Couleur de l'icône
+                color: Colors.black,
               ),
               onPressed: () {
-                Navigator.pushNamed(
-                  context,
-                  '/historique_page',
-                ); // Navigue vers la page du panier
+                Navigator.pushNamed(context, '/historique_page');
               },
             ),
-          if (isLoggedIn) // Affiche le bouton Logout uniquement si connecté
+          if (isLoggedIn)
             IconButton(
-              icon: const Icon(
-                Icons.logout, // Icône de déconnexion
-                size: 28,
-                color: Colors.black, // Couleur de l'icône
-              ),
+              icon: const Icon(Icons.logout, size: 28, color: Colors.black),
               onPressed: () async {
-                await FirebaseAuth.instance.signOut(); // Déconnexion Firebase
-                Provider.of<MonProvider>(
-                  context,
-                  listen: false,
-                ).setLogout(); // Met à jour le provider
-                Navigator.pushReplacementNamed(
-                  context,
-                  '/home',
-                ); // Redirige vers la page d'accueil
+                await FirebaseAuth.instance.signOut();
+                Provider.of<MonProvider>(context, listen: false).setLogout();
+                Navigator.pushReplacementNamed(context, '/home');
               },
             ),
         ],
       ),
-      body: const HomeWidget(), // Contenu principal déplacé dans HomeWidget
+      body: OrientationBuilder(
+        builder: (context, orientation) {
+          if (orientation == Orientation.landscape) {
+            // Mode paysage
+            return const HomePaysage();
+          } else {
+            // Mode portrait
+            return const HomeWidget();
+          }
+        },
+      ),
     );
   }
 }

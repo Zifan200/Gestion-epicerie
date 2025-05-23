@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tpfinal1929118/paysage/groupe_paysage.dart';
 import 'package:tpfinal1929118/widgets/groupe_list.dart';
 
 class GroupePage extends StatelessWidget {
@@ -42,7 +43,15 @@ class GroupePage extends StatelessWidget {
           ),
         ],
       ),
-      body: const GroupeList(), // Utilise le widget GroupeList
+      body: OrientationBuilder(
+        builder: (context, orientation) {
+          if (orientation == Orientation.landscape) {
+            return const GroupePaysage(); // Mode paysage
+          } else {
+            return const GroupeList(); // Mode portrait
+          }
+        },
+      ),
     );
   }
 }
