@@ -46,6 +46,7 @@ class _HistoriqueListState extends State<HistoriqueList> {
               } else {
                 final listesEpicerie = snapshot.data!;
                 return ListView.builder(
+                  key: const Key('historique_list'),
                   itemCount: listesEpicerie.length,
                   itemBuilder: (context, index) {
                     final liste = listesEpicerie[index];

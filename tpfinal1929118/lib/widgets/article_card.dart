@@ -38,6 +38,7 @@ class _ArticleCardState extends State<ArticleCard> {
       child: ListTile(
         title: Text(
           article['name'],
+          key: const Key('articleNameText'),
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
@@ -52,14 +53,17 @@ class _ArticleCardState extends State<ArticleCard> {
           children: [
             Text(
               'Catégorie: ${article['category']}',
+              key: const Key('articleCategoryText'),
               style: const TextStyle(fontSize: 14, color: Colors.black54),
             ),
             Text(
               'Quantité disponible: ${article['quantity']}',
+              key: const Key('articleQuantityText'),
               style: const TextStyle(fontSize: 14, color: Colors.black54),
             ),
             Text(
               'Ajouté par: ${article['user_add_article']}',
+              key: const Key('articleUserText'),
               style: const TextStyle(fontSize: 14, color: Colors.black54),
             ),
             if (article['quantity'] > 1)
@@ -67,6 +71,7 @@ class _ArticleCardState extends State<ArticleCard> {
                 children: [
                   const Text('Choisir la quantité: '),
                   DropdownButton<int>(
+                    key: const Key('quantityDropdown'),
                     value: selectedQuantity,
                     items: List.generate(
                       article['quantity'],
@@ -90,6 +95,9 @@ class _ArticleCardState extends State<ArticleCard> {
         trailing: SizedBox(
           width: 120,
           child: ElevatedButton(
+            key: Key(
+              'addArticleButton_${widget.index}',
+            ), // Clé unique par index
             onPressed: () {
               final articleToAdd = {
                 'name': widget.article['name'],
@@ -103,15 +111,6 @@ class _ArticleCardState extends State<ArticleCard> {
                 context,
                 listen: false,
               ).addToCart(articleToAdd);
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    '${selectedQuantity}x ${article['name']} ajouté(s) au panier.',
-                  ),
-                  duration: const Duration(seconds: 2),
-                ),
-              );
             },
             child: const Text('Ajouter', style: TextStyle(fontSize: 14)),
           ),

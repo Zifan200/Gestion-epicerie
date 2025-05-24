@@ -61,6 +61,7 @@ class ArticleListTile extends StatelessWidget {
                     },
                   ),
                   IconButton(
+                    key: const Key('choixBouton'),
                     icon: const Icon(Icons.check, color: Colors.green),
                     onPressed: () async {
                       setState(() {

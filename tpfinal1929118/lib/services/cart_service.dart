@@ -100,7 +100,7 @@ class CartService {
           }).toList();
 
       if (groupesUtilisateur.isEmpty) {
-        throw Exception('L\'utilisateur ne fait partie d\'aucun groupe.');
+        return;
       }
 
       // Parcourt chaque groupe auquel l'utilisateur appartient

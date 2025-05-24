@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:tpfinal1929118/page/scan_page.dart';
 import 'package:tpfinal1929118/widgets/article_create.dart';
 
 class ArticlePaysage extends StatelessWidget {

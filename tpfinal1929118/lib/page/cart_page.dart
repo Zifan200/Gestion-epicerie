@@ -12,6 +12,7 @@ class CartPage extends StatelessWidget {
         backgroundColor: Colors.blue, // Couleur de la barre d'application
         actions: [
           ElevatedButton(
+            key: const Key('epicerie_complete_button'),
             child: const Text(
               'Historique des listes d\'épicerie',
             ), // Texte du bouton

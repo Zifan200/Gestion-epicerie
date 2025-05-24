@@ -53,6 +53,7 @@ class _HistoriqueListTileState extends State<HistoriqueListTile> {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
       child: ExpansionTile(
+        key: const Key('historique_list'),
         title: Text(widget.nomListe),
         children: [
           ...widget.articles.asMap().entries.map((entry) {
@@ -68,6 +69,7 @@ class _HistoriqueListTileState extends State<HistoriqueListTile> {
             );
           }).toList(),
           EpicerieCompleteButton(
+            key: const Key('completerButton'),
             isButtonDisabled: isButtonDisabled,
             articles: widget.articles,
             nomListe: widget.nomListe,

@@ -73,6 +73,7 @@ class HomeWidget extends StatelessWidget {
                             },
                           ),
                           ElevatedButton(
+                            key: const Key('goCart'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.purple, // Couleur de fond
                               foregroundColor: Colors.white, // Couleur du texte
@@ -94,6 +95,7 @@ class HomeWidget extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       ElevatedButton(
+                        key: const Key('goLogin'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue, // Couleur de fond
                           foregroundColor: Colors.white, // Couleur du texte

@@ -73,6 +73,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('emailField'),
               controller: _emailAdressController,
               decoration: const InputDecoration(
                 labelText: 'Email Address',
@@ -87,6 +88,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('passwordField'),
               controller: _passwordController,
               decoration: const InputDecoration(
                 labelText: 'Password',
@@ -102,6 +104,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
             const SizedBox(height: 16),
             ElevatedButton(
+              key: const Key('loginButton'),
               onPressed: _loginUser,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue,

@@ -5,34 +5,37 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 class ArticleService {
+  final FirebaseFirestore firestore;
+
+  ArticleService({FirebaseFirestore? firestore})
+    : firestore = firestore ?? FirebaseFirestore.instance;
+
   Future<List<Map<String, dynamic>>> fetchArticles() async {
     try {
-      final snapshot =
-          await FirebaseFirestore.instance.collection('articles').get();
+      final snapshot = await firestore.collection('articles').get();
 
-      // Fusion des doublons en un seul article avec une quantité
       final Map<String, Map<String, dynamic>> mergedArticles = {};
       for (var doc in snapshot.docs) {
         final name = doc['nom'] ?? 'Sans nom';
         final category = doc['categorie'] ?? 'Sans catégorie';
-        final userAddArticle =
-            doc['user_add_article'] ?? 'Inconnu'; // Récupère l'utilisateur
+        final userAddArticle = doc['user_add_article'] ?? 'Inconnu';
 
         if (mergedArticles.containsKey(name)) {
-          mergedArticles[name]!['quantity'] += 1; // Incrémente la quantité
+          mergedArticles[name]!['quantity'] += 1;
         } else {
           mergedArticles[name] = {
             'name': name,
             'category': category,
-            'quantity': 1, // Initialise la quantité à 1
-            'user_add_article': userAddArticle, // Ajoute l'utilisateur
+            'quantity': 1,
+            'user_add_article': userAddArticle,
           };
         }
       }
 
       return mergedArticles.values.toList();
     } catch (e) {
-      debugPrint('Erreur lors de la récupération des articles : $e');
+      // ignore: avoid_print
+      print('Erreur lors de la récupération des articles : $e');
       return [];
     }
   }
@@ -107,7 +110,7 @@ class ArticleService {
         );
       } else {
         // Produit non trouvé, demande à l'utilisateur d'entrer les infos
-        _showManualInputDialog(context, code);
+        produitPasTrouver(context, code);
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -205,55 +208,13 @@ class ArticleService {
     }
   }
 
-  void _showManualInputDialog(BuildContext context, String code) {
-    final nameController = TextEditingController();
-    final categoryController = TextEditingController();
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Text('Produit non trouvé'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Code : $code'),
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nom du produit',
-                  ),
-                ),
-                TextField(
-                  controller: categoryController,
-                  decoration: const InputDecoration(labelText: 'Catégorie'),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () async {
-                  Navigator.of(context).pop();
-                  final article = {
-                    'nom': nameController.text,
-                    'categorie': categoryController.text,
-                    'quantity': 1,
-                    'code': code,
-                    'user_add_article':
-                        FirebaseAuth.instance.currentUser?.email ?? 'Inconnu',
-                  };
-                  await FirebaseFirestore.instance
-                      .collection('articles')
-                      .add(article);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Article ajouté manuellement'),
-                    ),
-                  );
-                },
-                child: const Text('Ajouter'),
-              ),
-            ],
-          ),
+  void produitPasTrouver(BuildContext context, String code) {
+    Navigator.of(context).pop(); // Ferme le scanner ou la page précédente
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Produit non trouvé pour le code : $code'),
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 }

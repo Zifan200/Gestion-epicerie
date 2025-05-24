@@ -87,13 +87,16 @@ class CartShow extends StatelessWidget {
                           trailing: IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
                             onPressed: () {
+                              final removedName =
+                                  cartProvider
+                                      .cartItems[index]['name']; // <-- Stocke le nom AVANT suppression
                               cartProvider.removeFromCart(
                                 cartProvider.cartItems[index],
                               );
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    '${cartProvider.cartItems[index]['name']} a été supprimé du panier.',
+                                    '$removedName a été supprimé du panier.',
                                   ),
                                   duration: const Duration(seconds: 1),
                                 ),
@@ -108,6 +111,7 @@ class CartShow extends StatelessWidget {
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ElevatedButton(
+          key: const Key('createListButton'),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.blue, // Couleur de fond du bouton
             foregroundColor: Colors.white, // Couleur du texte
@@ -117,6 +121,7 @@ class CartShow extends StatelessWidget {
             ),
           ),
           onPressed: () async {
+            print("pressed");
             try {
               await CartService().addArticlesToListeEpicerieGroupe(
                 cartProvider.cartItems,
