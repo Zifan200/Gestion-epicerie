@@ -136,7 +136,7 @@ class EpicerieCompleteService {
           }).toList();
 
       if (groupesUtilisateur.isEmpty) {
-        throw Exception('Aucun groupe trouvé pour cet utilisateur.');
+        return;
       }
 
       // Parcourt chaque groupe et ajoute les articles dans "listesEpicerieComplete"
@@ -171,57 +171,88 @@ class EpicerieCompleteService {
 
   Future<List<Map<String, dynamic>>> fetchListesEpicerieComplete() async {
     try {
-      // Récupère l'ID de l'utilisateur connecté
       final userId = FirebaseAuth.instance.currentUser!.uid;
-
-      // Référence au document de l'utilisateur
       final docRef = FirebaseFirestore.instance.collection('users').doc(userId);
-
-      // Récupère les données actuelles
       final docSnapshot = await docRef.get();
       if (!docSnapshot.exists) {
-        throw Exception('Aucune liste trouvée pour cet utilisateur.');
+        throw Exception('Aucun utilisateur trouvé.');
       }
 
-      // Récupère la liste actuelle des listes d'épicerie complète
-      final List<dynamic> listesEpicerieComplete =
-          docSnapshot.data()?['listesEpicerieComplete'] ?? [];
+      final List<dynamic> groupIdsRaw = docSnapshot.data()?['groupIds'] ?? [];
+      final List<String> groupIds =
+          groupIdsRaw.map((e) => e.toString()).toList();
 
-      // Initialise une liste pour stocker les listes formatées
       final List<Map<String, dynamic>> listesFormatees = [];
+      int numeroListe = 1;
 
-      // Parcourt chaque liste et formate les données
-      int numeroListe = 1; // Commence la numérotation des listes à 1
-      for (var liste in listesEpicerieComplete) {
-        final List<dynamic> articles = liste['articles'] ?? [];
-        final dateEpicerie =
-            liste['dateEpicerie'] ??
-            'Inconnue'; // Récupère la date de l'épicerie
+      if (groupIds.isEmpty) {
+        // Si groupIds est vide, on va chercher les listesEpicerieComplete du user lui-même
+        final List<dynamic> listesUser =
+            docSnapshot.data()?['listesEpicerieComplete'] ?? [];
+        for (var liste in listesUser) {
+          final List<dynamic> articles = liste['articles'] ?? [];
+          final dateEpicerie = liste['dateEpicerie'] ?? 'Inconnue';
 
-        // Formate les articles
-        final articlesFormates =
-            articles.map((article) {
-              return {
-                'name': article['name'] ?? 'Article inconnu',
-                'category': article['category'] ?? 'Catégorie inconnue',
-                'quantity': article['quantity'] ?? 0,
-                'statut': article['statut'] ?? 'Statut inconnu',
-                'user_add_article': article['user_add_article'] ?? 'Inconnu',
-                'dateAchat':
-                    article['Date/heure de l\'achat'] ??
-                    'Inconnue', // Date et heure de l'achat
-              };
-            }).toList();
+          final articlesFormates =
+              articles.map((article) {
+                return {
+                  'name': article['name'] ?? 'Article inconnu',
+                  'category': article['category'] ?? 'Catégorie inconnue',
+                  'quantity': article['quantity'] ?? 0,
+                  'statut': article['statut'] ?? 'Statut inconnu',
+                  'user_add_article': article['user_add_article'] ?? 'Inconnu',
+                  'dateAchat': article['Date/heure de l\'achat'] ?? 'Inconnue',
+                };
+              }).toList();
 
-        // Ajoute la liste formatée avec la date de l'épicerie
-        listesFormatees.add({
-          'nomListe': 'Liste $numeroListe', // Nom de la liste incrémental
-          'dateEpicerie':
-              dateEpicerie, // Ajoute la date de l'épicerie au niveau de la liste
-          'articles': articlesFormates,
-        });
+          listesFormatees.add({
+            'nomListe': 'Liste $numeroListe',
+            'dateEpicerie': dateEpicerie,
+            'articles': articlesFormates,
+          });
 
-        numeroListe++; // Incrémente le numéro de la liste
+          numeroListe++;
+        }
+      } else {
+        // Pour chaque groupe, va chercher les listesEpicerieComplete dans la collection groupes
+        for (final groupId in groupIds) {
+          final groupDoc =
+              await FirebaseFirestore.instance
+                  .collection('groupes')
+                  .doc(groupId)
+                  .get();
+          if (!groupDoc.exists) continue;
+
+          final List<dynamic> listesEpicerieComplete =
+              groupDoc.data()?['listesEpicerieComplete'] ?? [];
+
+          for (var liste in listesEpicerieComplete) {
+            final List<dynamic> articles = liste['articles'] ?? [];
+            final dateEpicerie = liste['dateEpicerie'] ?? 'Inconnue';
+
+            final articlesFormates =
+                articles.map((article) {
+                  return {
+                    'name': article['name'] ?? 'Article inconnu',
+                    'category': article['category'] ?? 'Catégorie inconnue',
+                    'quantity': article['quantity'] ?? 0,
+                    'statut': article['statut'] ?? 'Statut inconnu',
+                    'user_add_article':
+                        article['user_add_article'] ?? 'Inconnu',
+                    'dateAchat':
+                        article['Date/heure de l\'achat'] ?? 'Inconnue',
+                  };
+                }).toList();
+
+            listesFormatees.add({
+              'nomListe': 'Liste $numeroListe',
+              'dateEpicerie': dateEpicerie,
+              'articles': articlesFormates,
+            });
+
+            numeroListe++;
+          }
+        }
       }
 
       return listesFormatees;

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -24,14 +25,42 @@ class _EpicerieCompleteGroupeState extends State<EpicerieCompleteGroupe> {
   Future<List<dynamic>> fetchListesEpicerieCompleteGroupe(
     String groupId,
   ) async {
-    final doc =
+    // Si groupId est fourni, on utilise le comportement actuel
+    if (groupId.isNotEmpty) {
+      final doc =
+          await FirebaseFirestore.instance
+              .collection('groupes')
+              .doc(groupId)
+              .get();
+      final data = doc.data();
+      if (data == null || data['listesEpicerieComplete'] == null) return [];
+      return data['listesEpicerieComplete'] as List<dynamic>;
+    }
+
+    // Sinon, on récupère tous les groupes du user connecté
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return [];
+
+    final userDoc =
         await FirebaseFirestore.instance
-            .collection('groupes')
-            .doc(groupId)
+            .collection('users')
+            .doc(user.uid)
             .get();
-    final data = doc.data();
-    if (data == null || data['listesEpicerieComplete'] == null) return [];
-    return data['listesEpicerieComplete'] as List<dynamic>;
+    final userData = userDoc.data();
+    if (userData == null || userData['groupIds'] == null) return [];
+
+    final List<dynamic> groupIds = userData['groupIds'];
+    List<dynamic> allListes = [];
+
+    for (final gid in groupIds) {
+      final groupDoc =
+          await FirebaseFirestore.instance.collection('groupes').doc(gid).get();
+      final groupData = groupDoc.data();
+      if (groupData != null && groupData['listesEpicerieComplete'] != null) {
+        allListes.addAll(groupData['listesEpicerieComplete'] as List<dynamic>);
+      }
+    }
+    return allListes;
   }
 
   @override
