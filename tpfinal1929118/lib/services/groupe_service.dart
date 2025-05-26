@@ -31,11 +31,12 @@ class GroupeService {
     final String userId = userDoc.id;
     final String userName = userDoc['name'];
 
-    // Ajoute l'utilisateur au groupe
+    // Ajoute l'utilisateur au groupe (dans 'membres' et 'membresIds')
     await FirebaseFirestore.instance.collection('groupes').doc(groupId).update({
       'membres': FieldValue.arrayUnion([
         {'userId': userId, 'userName': userName},
       ]),
+      'membresIds': FieldValue.arrayUnion([userId]),
     });
 
     // Met à jour la liste des groupes de l'utilisateur

@@ -26,6 +26,16 @@ dev_dependencies:
   fake_cloud_firestore: ^3.1.0
   integration_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  ### Chemin vers votre icône
+  image_path: "icons_assets/cart_icon.png"
+  adaptive_icon_background: "#334400"
+  ### Chemin vers la version adaptive de votre icône
+  adaptive_icon_foreground: "icons_assets/cart_icon.png"
 
 
 flutter:
